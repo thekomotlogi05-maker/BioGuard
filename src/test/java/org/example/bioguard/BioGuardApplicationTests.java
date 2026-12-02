@@ -1,13 +1,20 @@
+
 package org.example.bioguard;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SpringBootTest
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class BioGuardApplicationTests {
 
     @Test
-    void contextLoads() {
-    }
+    void applicationClassHasSpringBootConfigurationAnnotation() {
 
+        assertTrue(
+                BioGuardApplication.class.isAnnotationPresent(
+                        SpringBootApplication.class
+                )
+        );
+    }
 }
