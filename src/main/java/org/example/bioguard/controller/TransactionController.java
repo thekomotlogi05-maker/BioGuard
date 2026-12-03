@@ -11,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -50,16 +52,22 @@ public class TransactionController {
         List<WalletTransaction> transactions =
                 transactionRepository.findByWalletOrderByCreatedAtDesc(wallet);
 
-        List<Map<String, Object>> response = transactions.stream()
-                .map(transaction -> Map.<String, Object>of(
-                        "transactionId", transaction.getId(),
-                        "type", transaction.getType(),
-                        "status", transaction.getStatus(),
-                        "amount", transaction.getAmount(),
-                        "currency", transaction.getCurrency(),
-                        "createdAt", transaction.getCreatedAt()
-                ))
-                .toList();
+        List<Map<String, Object>> response = new ArrayList<>();
+
+        for (WalletTransaction transaction : transactions) {
+
+            Map<String, Object> item = new LinkedHashMap<>();
+
+            item.put("transactionId", transaction.getId());
+            item.put("type", transaction.getType());
+            item.put("direction", transaction.getDirection());
+            item.put("status", transaction.getStatus());
+            item.put("amount", transaction.getAmount());
+            item.put("currency", transaction.getCurrency());
+            item.put("createdAt", transaction.getCreatedAt());
+
+            response.add(item);
+        }
 
         return ResponseEntity.ok(response);
     }

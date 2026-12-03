@@ -1,0 +1,795 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101827">
+    <title>BioGuard | Secure Fintech</title>
+    <style>
+        :root {
+            --bg: #0b1220;
+            --panel: #121e30;
+            --panel2: #18263a;
+            --line: #26374d;
+            --text: #edf4fc;
+            --muted: #91a3b9;
+            --green: #36d399;
+            --blue: #60a5fa;
+            --red: #fb7185;
+            --amber: #fbbf24;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, Segoe UI, Arial, sans-serif;
+        }
+        button, input, select { font: inherit; }
+        button { cursor: pointer; }
+        .hidden { display: none !important; }
+        .muted { color: var(--muted); }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #36d399, #1686a8);
+            color: #071522;
+            font-size: 21px;
+        }
+        .auth-screen {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background:
+                radial-gradient(ellipse at 15% 15%, #17364a 0, transparent 42%),
+                radial-gradient(ellipse at 85% 85%, #142c3d 0, transparent 40%),
+                var(--bg);
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 36px;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: rgba(18,30,48,.96);
+            box-shadow: 0 25px 80px #0006;
+        }
+        .auth-card .brand { justify-content: center; margin-bottom: 30px; }
+        h1 { font-size: 27px; margin: 0 0 9px; }
+        h2 { font-size: 19px; margin: 0 0 18px; }
+        h3 { font-size: 15px; margin: 0 0 14px; }
+        p { line-height: 1.55; }
+        .auth-subtitle { color: var(--muted); text-align: center; margin: 0 0 25px; }
+        .field { margin-bottom: 16px; }
+        label {
+            display: block;
+            color: #bdcadd;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            color: var(--text);
+            background: #0c1727;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            outline: none;
+        }
+        input:focus, select:focus { border-color: var(--green); }
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-weight: 700;
+            transition: .2s;
+        }
+        .btn-primary { background: var(--green); color: #06251d; }
+        .btn-primary:hover { background: #65e6b4; }
+        .btn-secondary { background: #23364e; color: var(--text); }
+        .btn-danger { background: #54283a; color: #ffc5d0; }
+        .btn-block { width: 100%; }
+        .auth-switch { text-align: center; margin: 20px 0 0; color: var(--muted); font-size: 14px; }
+        .link-btn { color: var(--green); background: none; border: 0; font-weight: 700; }
+        .app { min-height: 100vh; }
+        .topbar {
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            border-bottom: 1px solid var(--line);
+            background: #101b2b;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+        .top-right { display: flex; align-items: center; gap: 16px; }
+        .user-label { color: var(--muted); font-size: 13px; }
+        .layout { display: grid; grid-template-columns: 235px minmax(0,1fr); }
+        .sidebar {
+            min-height: calc(100vh - 72px);
+            padding: 25px 15px;
+            border-right: 1px solid var(--line);
+            background: #101b2b;
+        }
+        .nav-label {
+            padding: 12px 12px 8px;
+            color: #71849d;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+        .nav-btn {
+            width: 100%;
+            text-align: left;
+            padding: 12px;
+            margin: 3px 0;
+            color: #a9b9cd;
+            background: transparent;
+            border: 0;
+            border-radius: 9px;
+            font-weight: 600;
+        }
+        .nav-btn:hover, .nav-btn.active { color: var(--green); background: #1b3440; }
+        main { padding: 32px; max-width: 1500px; width: 100%; }
+        .page-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .page-heading p { color: var(--muted); margin: 5px 0 0; }
+        .grid { display: grid; gap: 18px; }
+        .stats { grid-template-columns: repeat(3, minmax(0,1fr)); margin-bottom: 20px; }
+        .two-col { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        .card {
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            background: var(--panel);
+            min-width: 0;
+        }
+        .stat-label { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+        .stat-value { font-size: 27px; font-weight: 800; letter-spacing: -.7px; }
+        .stat-note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+        .balance-card {
+            background: linear-gradient(120deg, #12463f, #14344a 80%);
+            border-color: #27645b;
+        }
+        .balance-card .stat-value { font-size: 34px; }
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            background: #26374d;
+            color: #c7d5e5;
+        }
+        .status.good { color: #70efbd; background: #164538; }
+        .status.warning { color: #ffd66e; background: #493d1d; }
+        .status.bad { color: #ff9cac; background: #4b2635; }
+        .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { text-align: left; padding: 13px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+        th { color: var(--muted); font-weight: 600; }
+        td { color: #dce6f2; }
+        .form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+        .form-grid .field { margin: 0; }
+        .form-actions { margin-top: 17px; }
+        .notice {
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #1c3440;
+            border: 1px solid #285568;
+            color: #bde9e4;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+        .message {
+            padding: 12px 14px;
+            margin: 0 0 16px;
+            border-radius: 9px;
+            font-size: 13px;
+            display: none;
+        }
+        .message.show { display: block; }
+        .message.error { background: #4b2635; color: #ffc2ce; }
+        .message.success { background: #164538; color: #a4f3d0; }
+        .empty { color: var(--muted); padding: 18px 0; font-size: 13px; }
+        .risk-line { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:12px 0; }
+        .footer { padding: 22px 0; color: #71849d; font-size: 11px; }
+        @media(max-width:900px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { min-height: 0; display:flex; overflow-x:auto; padding: 10px; border-right:0; border-bottom:1px solid var(--line); }
+            .nav-label { display:none; }
+            .nav-btn { width:auto; white-space:nowrap; }
+            main { padding:22px; }
+        }
+        @media(max-width:600px) {
+            .topbar { padding:0 15px; }
+            .user-label { display:none; }
+            main { padding:17px; }
+            .stats, .two-col, .form-grid { grid-template-columns:1fr; }
+            .auth-card { padding:25px; }
+            .page-heading { flex-direction:column; }
+        }
+    </style>
+</head>
+<body>
+
+<section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+        <div class="brand"><span class="brand-mark">⌁</span> BioGuard</div>
+        <div id="authMessage" class="message"></div>
+        <div id="loginPanel">
+            <h1>Welcome back</h1>
+            <p class="auth-subtitle">Sign in to your secure financial workspace.</p>
+            <form id="loginForm">
+                <div class="field">
+                    <label for="loginEmail">Email address</label>
+                    <input id="loginEmail" type="email" autocomplete="username" required>
+                </div>
+                <div class="field">
+                    <label for="loginPassword">Password</label>
+                    <input id="loginPassword" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Sign in securely</button>
+            </form>
+            <p class="auth-switch">New to BioGuard?
+                <button class="link-btn" id="showRegister">Create an account</button>
+            </p>
+        </div>
+        <div id="registerPanel" class="hidden">
+            <h1>Create account</h1>
+            <p class="auth-subtitle">Set up your BioGuard user account.</p>
+            <form id="registerForm">
+                <div class="field"><label for="firstName">First name</label><input id="firstName" maxlength="100" required></div>
+                <div class="field"><label for="lastName">Last name</label><input id="lastName" maxlength="100" required></div>
+                <div class="field"><label for="registerEmail">Email address</label><input id="registerEmail" type="email" required></div>
+                <div class="field"><label for="registerPassword">Password (12–72 characters)</label><input id="registerPassword" type="password" minlength="12" maxlength="72" required></div>
+                <button class="btn btn-primary btn-block" type="submit">Create account</button>
+            </form>
+            <p class="auth-switch">Already registered?
+                <button class="link-btn" id="showLogin">Sign in</button>
+            </p>
+        </div>
+    </div>
+</section>
+
+<section id="appScreen" class="app hidden">
+    <header class="topbar">
+        <div class="brand"><span class="brand-mark">⌁</span> BioGuard</div>
+        <div class="top-right">
+            <span class="user-label" id="currentUser"></span>
+            <button class="btn btn-secondary" id="logoutButton">Sign out</button>
+        </div>
+    </header>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="nav-label">WORKSPACE</div>
+            <button class="nav-btn active" data-page="overview">◫ &nbsp; Overview</button>
+            <button class="nav-btn" data-page="wallet">▣ &nbsp; Wallet</button>
+            <button class="nav-btn" data-page="transactions">↔ &nbsp; Transactions</button>
+            <button class="nav-btn" data-page="biometrics">⌁ &nbsp; Biometrics</button>
+            <button class="nav-btn" data-page="duress">◆ &nbsp; Duress security</button>
+            <div id="adminNav" class="hidden">
+                <div class="nav-label">ADMINISTRATION</div>
+                <button class="nav-btn" data-page="admin">⚙ &nbsp; Admin console</button>
+            </div>
+        </aside>
+        <main>
+            <div id="globalMessage" class="message"></div>
+
+            <section id="page-overview" class="page">
+                <div class="page-heading">
+                    <div><h1>Overview</h1><p>Your BioGuard account at a glance.</p></div>
+                    <span class="status good">● Secure workspace</span>
+                </div>
+                <div class="grid stats">
+                    <div class="card balance-card">
+                        <div class="stat-label">Available wallet balance</div>
+                        <div class="stat-value" id="overviewBalance">Loading...</div>
+                        <div class="stat-note">Your current wallet balance</div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Latest biometric risk</div>
+                        <div class="stat-value" id="overviewRisk">—</div>
+                        <div class="stat-note">Based on your latest recorded assessment</div>
+                    </div>
+                    <div class="card">
+                        <div class="stat-label">Recent transactions</div>
+                        <div class="stat-value" id="overviewCount">—</div>
+                        <div class="stat-note">Transactions returned by your account history</div>
+                    </div>
+                </div>
+                <div class="grid two-col">
+                    <div class="card">
+                        <h2>Quick actions</h2>
+                        <p class="muted">Manage your wallet from one place.</p>
+                        <div class="actions">
+                            <button class="btn btn-primary" data-go="wallet">Manage wallet</button>
+                            <button class="btn btn-secondary" data-go="biometrics">Record biometric data</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2>Security status</h2>
+                        <div class="risk-line"><span class="muted">Authentication</span><span class="status good">JWT protected</span></div>
+                        <div class="risk-line"><span class="muted">API connection</span><span class="status" id="apiStatus">Checking</span></div>
+                        <div class="risk-line"><span class="muted">Biometric hardware</span><span class="status warning">Not connected</span></div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top:18px">
+                    <h2>Recent activity</h2>
+                    <div id="overviewTransactions" class="empty">Loading transactions...</div>
+                </div>
+            </section>
+
+            <section id="page-wallet" class="page hidden">
+                <div class="page-heading"><div><h1>My wallet</h1><p>Manage your BioGuard ZAR wallet.</p></div></div>
+                <div class="card balance-card" style="margin-bottom:18px">
+                    <div class="stat-label">Current balance</div>
+                    <div class="stat-value" id="walletBalance">Loading...</div>
+                    <div class="stat-note" id="walletId">Wallet details</div>
+                </div>
+                <div class="grid two-col">
+                    <div class="card">
+                        <h2>Deposit funds</h2>
+                        <form id="depositForm">
+                            <div class="field"><label for="depositAmount">Amount (ZAR)</label><input id="depositAmount" type="number" min="0.01" step="0.01" required></div>
+                            <button class="btn btn-primary form-actions" type="submit">Deposit</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h2>Withdraw funds</h2>
+                        <form id="withdrawForm">
+                            <div class="field"><label for="withdrawAmount">Amount (ZAR)</label><input id="withdrawAmount" type="number" min="0.01" step="0.01" required></div>
+                            <button class="btn btn-primary form-actions" type="submit">Withdraw</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h2>Transfer funds</h2>
+                        <form id="transferForm">
+                            <div class="field"><label for="recipientEmail">Recipient email</label><input id="recipientEmail" type="email" required></div>
+                            <div class="field"><label for="transferAmount">Amount (ZAR)</label><input id="transferAmount" type="number" min="0.01" step="0.01" required></div>
+                            <button class="btn btn-primary form-actions" type="submit">Transfer securely</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h2>Wallet information</h2>
+                        <p class="muted">Transactions may require a recent LOW-risk biometric assessment. Your backend also enforces transaction limits.</p>
+                        <button class="btn btn-secondary" id="refreshWallet">Refresh balance</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-transactions" class="page hidden">
+                <div class="page-heading"><div><h1>Transaction history</h1><p>Incoming and outgoing wallet activity.</p></div>
+                    <button class="btn btn-secondary" id="refreshTransactions">Refresh</button>
+                </div>
+                <div class="card"><div id="transactionsTable" class="empty">Loading transaction history...</div></div>
+            </section>
+
+            <section id="page-biometrics" class="page hidden">
+                <div class="page-heading"><div><h1>Biometric security</h1><p>Record and review biometric risk assessments.</p></div></div>
+                <div class="notice">Prototype mode: these values are entered manually. No physical fingerprint scanner or heart-rate sensor is connected.</div>
+                <div class="grid two-col">
+                    <div class="card">
+                        <h2>Record assessment</h2>
+                        <form id="biometricForm">
+                            <div class="field">
+                                <label for="fingerprintVerified">Fingerprint verification result</label>
+                                <select id="fingerprintVerified"><option value="true">Verified</option><option value="false">Not verified</option></select>
+                            </div>
+                            <div class="field">
+                                <label for="heartRate">Heart rate (BPM)</label>
+                                <input id="heartRate" type="number" min="30" max="220" value="80" required>
+                            </div>
+                            <button class="btn btn-primary form-actions" type="submit">Record biometric assessment</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h2>Risk assessment guide</h2>
+                        <div class="risk-line"><span>LOW</span><span class="status good">Normal assessment</span></div>
+                        <div class="risk-line"><span>ELEVATED</span><span class="status warning">Review required</span></div>
+                        <div class="risk-line"><span>HIGH / CRITICAL</span><span class="status bad">High risk</span></div>
+                        <p class="muted">Risk levels are produced by the prototype's configured rules. They are not medical diagnoses.</p>
+                    </div>
+                </div>
+                <div class="card" style="margin-top:18px">
+                    <h2>Biometric history</h2>
+                    <div id="biometricHistory" class="empty">Loading biometric history...</div>
+                </div>
+            </section>
+
+            <section id="page-duress" class="page hidden">
+                <div class="page-heading"><div><h1>Duress security</h1><p>Manage your duress PIN and emergency verification workflow.</p></div></div>
+                <div class="notice">Only use the duress verification feature when you understand its effect: a successful duress verification can lock your account and flag an event for administrator review. It does not send an external emergency alert.</div>
+                <div class="grid two-col">
+                    <div class="card">
+                        <h2>Register duress PIN</h2>
+                        <form id="duressRegisterForm">
+                            <div class="field"><label for="duressRegisterPin">Six-digit PIN</label><input id="duressRegisterPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div>
+                            <button class="btn btn-primary form-actions" type="submit">Register PIN</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h2>Verify duress PIN</h2>
+                        <form id="duressVerifyForm">
+                            <div class="field"><label for="duressVerifyPin">Six-digit PIN</label><input id="duressVerifyPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div>
+                            <button class="btn btn-danger form-actions" type="submit">Submit verification</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-admin" class="page hidden">
+                <div class="page-heading"><div><h1>Admin console</h1><p>Restricted administrator tools.</p></div></div>
+                <div class="notice">Administrator endpoints are protected by your Spring Security role checks.</div>
+                <div class="card" style="margin-bottom:18px">
+                    <h2>User accounts</h2>
+                    <div id="adminUsers" class="empty">Loading users...</div>
+                </div>
+                <div class="card" style="margin-bottom:18px">
+                    <h2>Duress events</h2>
+                    <div id="adminDuress" class="empty">Loading duress events...</div>
+                </div>
+                <div class="card">
+                    <h2>Audit logs</h2>
+                    <div id="adminAudit" class="empty">Loading audit logs...</div>
+                </div>
+            </section>
+            <div class="footer">BioGuard · Biometric Fintech &amp; Risk Mitigation Engine · Portfolio prototype</div>
+        </main>
+    </div>
+</section>
+
+<script>
+const API = "/api/v1";
+let token = sessionStorage.getItem("bioguard_token");
+let currentEmail = sessionStorage.getItem("bioguard_email") || "";
+
+const $ = id => document.getElementById(id);
+
+function showMessage(target, message, type = "success") {
+    const el = $(target);
+    el.textContent = message;
+    el.className = "message show " + type;
+    if (target === "globalMessage") {
+        window.clearTimeout(showMessage.timer);
+        showMessage.timer = window.setTimeout(() => el.className = "message", 6000);
+    }
+}
+function clearMessage(target) {
+    $(target).className = "message";
+    $(target).textContent = "";
+}
+function money(amount, currency = "ZAR") {
+    const number = Number(amount);
+    if (!Number.isFinite(number)) return "—";
+    return new Intl.NumberFormat("en-ZA", {
+        style: "currency", currency, minimumFractionDigits: 2
+    }).format(number);
+}
+function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[ch]);
+}
+async function api(path, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    if (token) headers.Authorization = "Bearer " + token;
+    if (options.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+    const response = await fetch(API + path, { ...options, headers });
+    const raw = await response.text();
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
+    if (!response.ok) {
+        const detail = data && typeof data === "object"
+            ? (data.detail || data.message || data.error || data.title)
+            : data;
+        throw new Error(detail || `Request failed (${response.status})`);
+    }
+    return data;
+}
+function jsonPost(path, body) {
+    return api(path, { method: "POST", body: JSON.stringify(body) });
+}
+function dateText(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? safe(value) : date.toLocaleString("en-ZA");
+}
+function showAuth(register = false) {
+    $("authScreen").classList.remove("hidden");
+    $("appScreen").classList.add("hidden");
+    $("loginPanel").classList.toggle("hidden", register);
+    $("registerPanel").classList.toggle("hidden", !register);
+    clearMessage("authMessage");
+}
+function showApp() {
+    $("authScreen").classList.add("hidden");
+    $("appScreen").classList.remove("hidden");
+    $("currentUser").textContent = currentEmail;
+}
+function logout() {
+    token = null;
+    currentEmail = "";
+    sessionStorage.removeItem("bioguard_token");
+    sessionStorage.removeItem("bioguard_email");
+    showAuth(false);
+}
+function goTo(page) {
+    document.querySelectorAll(".page").forEach(el => el.classList.add("hidden"));
+    const selected = $("page-" + page);
+    if (selected) selected.classList.remove("hidden");
+    document.querySelectorAll(".nav-btn[data-page]").forEach(btn =>
+        btn.classList.toggle("active", btn.dataset.page === page)
+    );
+    if (page === "wallet" || page === "overview") loadWallet();
+    if (page === "transactions" || page === "overview") loadTransactions();
+    if (page === "biometrics") loadBiometrics();
+    if (page === "admin") loadAdmin();
+}
+
+async function loadWallet() {
+    try {
+        const wallet = await api("/wallets/me");
+        const balance = money(wallet.balance, wallet.currency || "ZAR");
+        $("walletBalance").textContent = balance;
+        $("overviewBalance").textContent = balance;
+        $("walletId").textContent = "Wallet ID: " + wallet.walletId;
+        $("apiStatus").textContent = "Connected";
+        $("apiStatus").className = "status good";
+    } catch (error) {
+        $("walletBalance").textContent = "Unavailable";
+        $("overviewBalance").textContent = "Unavailable";
+        $("walletId").textContent = error.message;
+        $("apiStatus").textContent = "Needs attention";
+        $("apiStatus").className = "status warning";
+    }
+}
+function transactionRows(items) {
+    if (!Array.isArray(items) || !items.length) return '<p class="empty">No transactions found.</p>';
+    return `<div class="table-wrap"><table><thead><tr>
+        <th>Type</th><th>Direction</th><th>Amount</th><th>Status</th><th>Date</th>
+        </tr></thead><tbody>${items.map(item => {
+            const direction = item.direction || "—";
+            const directionClass = direction === "INCOMING" ? "good" : direction === "OUTGOING" ? "warning" : "";
+            return `<tr>
+                <td>${safe(item.type)}</td>
+                <td><span class="status ${directionClass}">${safe(direction)}</span></td>
+                <td>${money(item.amount, item.currency || "ZAR")}</td>
+                <td>${safe(item.status)}</td>
+                <td>${dateText(item.createdAt)}</td>
+            </tr>`;
+        }).join("")}</tbody></table></div>`;
+}
+async function loadTransactions() {
+    try {
+        const items = await api("/transactions/me");
+        $("transactionsTable").innerHTML = transactionRows(items);
+        $("overviewTransactions").innerHTML = transactionRows(Array.isArray(items) ? items.slice(0, 5) : []);
+        $("overviewCount").textContent = Array.isArray(items) ? items.length : "0";
+    } catch (error) {
+        $("transactionsTable").textContent = error.message;
+        $("overviewTransactions").textContent = error.message;
+        $("overviewCount").textContent = "—";
+    }
+}
+async function loadBiometrics() {
+    try {
+        const items = await api("/biometrics/history");
+        if (!Array.isArray(items) || !items.length) {
+            $("biometricHistory").innerHTML = '<p class="empty">No biometric records yet.</p>';
+            $("overviewRisk").textContent = "No data";
+            return;
+        }
+        const latest = items[0];
+        $("overviewRisk").textContent = latest.riskLevel || latest.risk_level || "Recorded";
+        $("biometricHistory").innerHTML = `<div class="table-wrap"><table><thead><tr>
+            <th>Fingerprint verified</th><th>Heart rate</th><th>Risk level</th><th>Recorded at</th>
+            </tr></thead><tbody>${items.map(item => `<tr>
+                <td>${item.fingerprintVerified ? "Yes" : "No"}</td>
+                <td>${safe(item.heartRateBpm)} BPM</td>
+                <td>${safe(item.riskLevel || item.risk_level || "—")}</td>
+                <td>${dateText(item.recordedAt || item.recorded_at)}</td>
+            </tr>`).join("")}</tbody></table></div>`;
+    } catch (error) {
+        $("biometricHistory").textContent = error.message;
+        $("overviewRisk").textContent = "Unavailable";
+    }
+}
+async function loadAdmin() {
+    try {
+        const [users, duress, audit] = await Promise.all([
+            api("/admin/users"), api("/admin/duress-events"), api("/admin/audit-logs")
+        ]);
+        $("adminUsers").innerHTML = Array.isArray(users) && users.length
+            ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Account</th><th>Action</th></tr></thead><tbody>
+                ${users.map(user => `<tr>
+                <td>${safe(user.firstName)} ${safe(user.lastName)}</td>
+                <td>${safe(user.email)}</td><td>${safe(user.role)}</td>
+                <td><span class="status ${user.accountLocked ? "bad" : "good"}">${user.accountLocked ? "Locked" : "Active"}</span></td>
+                <td>${user.accountLocked ? `<button class="btn btn-secondary unlock-btn" data-id="${safe(user.id)}">Unlock</button>` : "—"}</td>
+                </tr>`).join("")}</tbody></table></div>` : '<p class="empty">No user accounts found.</p>';
+        $("adminDuress").innerHTML = renderObjects(duress);
+        $("adminAudit").innerHTML = renderObjects(audit);
+    } catch (error) {
+        $("adminUsers").textContent = error.message;
+        $("adminDuress").textContent = "Admin data unavailable.";
+        $("adminAudit").textContent = "Admin data unavailable.";
+    }
+}
+function renderObjects(items) {
+    if (!Array.isArray(items) || !items.length) return '<p class="empty">No records found.</p>';
+    return `<div class="table-wrap"><table><thead><tr><th>Record</th></tr></thead><tbody>
+        ${items.map(item => `<tr><td><pre style="white-space:pre-wrap;color:#bdcadd;font:12px Segoe UI">${safe(JSON.stringify(item, null, 2))}</pre></td></tr>`).join("")}
+        </tbody></table></div>`;
+}
+
+$("showRegister").addEventListener("click", () => showAuth(true));
+$("showLogin").addEventListener("click", () => showAuth(false));
+$("logoutButton").addEventListener("click", logout);
+
+$("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    clearMessage("authMessage");
+    try {
+        const result = await jsonPost("/users/login", {
+            email: $("loginEmail").value.trim(),
+            password: $("loginPassword").value
+        });
+        token = result.token;
+        currentEmail = result.email;
+        sessionStorage.setItem("bioguard_token", token);
+        sessionStorage.setItem("bioguard_email", currentEmail);
+        $("loginPassword").value = "";
+        showApp();
+        goTo("overview");
+        try {
+            await api("/admin/dashboard");
+            $("adminNav").classList.remove("hidden");
+        } catch {
+            $("adminNav").classList.add("hidden");
+        }
+    } catch (error) {
+        showMessage("authMessage", error.message, "error");
+    }
+});
+$("registerForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    clearMessage("authMessage");
+    try {
+        const result = await jsonPost("/users/register", {
+            firstName: $("firstName").value.trim(),
+            lastName: $("lastName").value.trim(),
+            email: $("registerEmail").value.trim(),
+            password: $("registerPassword").value
+        });
+        $("registerForm").reset();
+        showAuth(false);
+        $("loginEmail").value = result.email || "";
+        showMessage("authMessage", "Account created. You can now sign in.", "success");
+    } catch (error) {
+        showMessage("authMessage", error.message, "error");
+    }
+});
+
+$("depositForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        const result = await jsonPost("/wallets/deposit", { amount: Number($("depositAmount").value) });
+        showMessage("globalMessage", result.message + " New balance: " + money(result.newBalance));
+        $("depositForm").reset();
+        await loadWallet(); await loadTransactions();
+    } catch (error) { showMessage("globalMessage", error.message, "error"); }
+});
+$("withdrawForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        const result = await jsonPost("/wallets/withdraw", { amount: Number($("withdrawAmount").value) });
+        showMessage("globalMessage", result.message + " New balance: " + money(result.newBalance));
+        $("withdrawForm").reset();
+        await loadWallet(); await loadTransactions();
+    } catch (error) { showMessage("globalMessage", error.message, "error"); }
+});
+$("transferForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        const result = await jsonPost("/wallets/transfer", {
+            recipientEmail: $("recipientEmail").value.trim(),
+            amount: Number($("transferAmount").value)
+        });
+        showMessage("globalMessage", result.message + " New balance: " + money(result.newBalance));
+        $("transferForm").reset();
+        await loadWallet(); await loadTransactions();
+    } catch (error) { showMessage("globalMessage", error.message, "error"); }
+});
+$("refreshWallet").addEventListener("click", loadWallet);
+$("refreshTransactions").addEventListener("click", loadTransactions);
+
+$("biometricForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        const verified = $("fingerprintVerified").value;
+        const bpm = Number($("heartRate").value);
+        await api(`/biometrics/record?fingerprintVerified=${verified}&heartRateBpm=${bpm}`, { method: "POST" });
+        showMessage("globalMessage", "Biometric assessment recorded.");
+        await loadBiometrics();
+    } catch (error) { showMessage("globalMessage", error.message, "error"); }
+});
+$("duressRegisterForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        const pin = $("duressRegisterPin").value;
+        await jsonPost("/duress/register", { pin });
+        $("duressRegisterForm").reset();
+        showMessage("globalMessage", "Duress PIN registration request completed.");
+    } catch (error) { showMessage("globalMessage", error.message, "error"); }
+});
+$("duressVerifyForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!confirm("Submit duress verification? A successful verification can lock your account. Continue?")) return;
+    try {
+        const pin = $("duressVerifyPin").value;
+        await jsonPost("/duress/verify", { pin });
+        $("duressVerifyForm").reset();
+        showMessage("globalMessage", "Verification request received. Check with an administrator if your account becomes locked.");
+    } catch (error) { showMessage("globalMessage", error.message, "error"); }
+});
+$("adminUsers").addEventListener("click", async event => {
+    const button = event.target.closest(".unlock-btn");
+    if (!button) return;
+    if (!confirm("Unlock this user's account?")) return;
+    try {
+        const result = await api(`/admin/users/${encodeURIComponent(button.dataset.id)}/unlock`, { method: "PUT" });
+        showMessage("globalMessage", result.message || "Account unlocked.");
+        await loadAdmin();
+    } catch (error) { showMessage("globalMessage", error.message, "error"); }
+});
+
+document.querySelectorAll(".nav-btn[data-page]").forEach(button =>
+    button.addEventListener("click", () => goTo(button.dataset.page))
+);
+document.querySelectorAll("[data-go]").forEach(button =>
+    button.addEventListener("click", () => goTo(button.dataset.go))
+);
+
+async function start() {
+    if (!token) { showAuth(false); return; }
+    try {
+        await api("/wallets/me");
+        showApp();
+        try {
+            await api("/admin/dashboard");
+            $("adminNav").classList.remove("hidden");
+        } catch {
+            $("adminNav").classList.add("hidden");
+        }
+        goTo("overview");
+    } catch {
+        logout();
+    }
+}
+start();
+</script>
+</body>
+</html>

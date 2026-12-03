@@ -51,15 +51,26 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
+                        // Public frontend resources
+                        .requestMatchers(
+                                "/",
+                                "/index.html",
+                                "/favicon.ico"
+                        ).permitAll()
+
+                        // Public authentication and health endpoints
                         .requestMatchers(
                                 "/api/v1/users/register",
                                 "/api/v1/users/login",
                                 "/api/v1/health"
                         ).permitAll()
 
+                        // Administrator endpoints
                         .requestMatchers("/api/v1/admin/**")
                         .hasRole("ADMIN")
 
+                        // All remaining API endpoints require authentication
                         .anyRequest().authenticated()
                 )
 
@@ -83,6 +94,3 @@ public class SecurityConfig {
         return registration;
     }
 }
-
-
-

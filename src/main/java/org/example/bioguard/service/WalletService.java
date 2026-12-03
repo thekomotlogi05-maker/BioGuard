@@ -22,6 +22,7 @@ public class WalletService {
     private final AuditLogService auditLogService;
     private final BiometricService biometricService;
     private final TransactionLimitService transactionLimitService;
+    private final DailyTransactionLimitService dailyTransactionLimitService;
 
     public WalletService(
             WalletRepository walletRepository,
@@ -29,7 +30,8 @@ public class WalletService {
             WalletTransactionRepository transactionRepository,
             AuditLogService auditLogService,
             BiometricService biometricService,
-            TransactionLimitService transactionLimitService
+            TransactionLimitService transactionLimitService,
+            DailyTransactionLimitService dailyTransactionLimitService
     ) {
         this.walletRepository = walletRepository;
         this.userRepository = userRepository;
@@ -37,6 +39,7 @@ public class WalletService {
         this.auditLogService = auditLogService;
         this.biometricService = biometricService;
         this.transactionLimitService = transactionLimitService;
+        this.dailyTransactionLimitService = dailyTransactionLimitService;
     }
 
     @Transactional
@@ -92,7 +95,6 @@ public class WalletService {
         return transactionRepository.findByWalletOrderByCreatedAtDesc(wallet);
     }
 
-    // Retrieve only the authenticated user's transactions of the selected type.
     @Transactional(readOnly = true)
     public List<WalletTransaction> getTransactionHistoryByType(
             String email,
@@ -130,6 +132,7 @@ public class WalletService {
         WalletTransaction transaction = new WalletTransaction();
         transaction.setWallet(wallet);
         transaction.setType(TransactionType.DEPOSIT);
+        transaction.setDirection(TransactionDirection.INCOMING);
         transaction.setStatus(TransactionStatus.COMPLETED);
         transaction.setAmount(request.amount());
         transaction.setCurrency(wallet.getCurrency());
@@ -156,15 +159,19 @@ public class WalletService {
 
         ensureAccountIsNotLocked(user);
 
-        // Enforce the single-withdrawal transaction limit.
         transactionLimitService.validateWithdrawal(request.amount());
-
-        biometricService.verifyBiometricForTransaction(user.getId());
 
         Wallet wallet = walletRepository.findByUser(user)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Wallet not found for this user."
                 ));
+
+        dailyTransactionLimitService.validateWithdrawal(
+                wallet,
+                request.amount()
+        );
+
+        biometricService.verifyBiometricForTransaction(user.getId());
 
         if (wallet.getBalance().compareTo(request.amount()) < 0) {
             throw new IllegalArgumentException("Insufficient wallet balance.");
@@ -176,6 +183,7 @@ public class WalletService {
         WalletTransaction transaction = new WalletTransaction();
         transaction.setWallet(wallet);
         transaction.setType(TransactionType.WITHDRAWAL);
+        transaction.setDirection(TransactionDirection.OUTGOING);
         transaction.setStatus(TransactionStatus.COMPLETED);
         transaction.setAmount(request.amount());
         transaction.setCurrency(wallet.getCurrency());
@@ -215,15 +223,19 @@ public class WalletService {
 
         ensureAccountIsNotLocked(sender);
 
-        // Enforce the single-transfer transaction limit.
         transactionLimitService.validateTransfer(request.amount());
-
-        biometricService.verifyBiometricForTransaction(sender.getId());
 
         Wallet senderWallet = walletRepository.findByUser(sender)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Sender wallet not found."
                 ));
+
+        dailyTransactionLimitService.validateTransfer(
+                senderWallet,
+                request.amount()
+        );
+
+        biometricService.verifyBiometricForTransaction(sender.getId());
 
         Wallet recipientWallet = walletRepository.findByUser(recipient)
                 .orElseThrow(() -> new IllegalArgumentException(
@@ -256,6 +268,7 @@ public class WalletService {
         WalletTransaction senderTransaction = new WalletTransaction();
         senderTransaction.setWallet(senderWallet);
         senderTransaction.setType(TransactionType.TRANSFER);
+        senderTransaction.setDirection(TransactionDirection.OUTGOING);
         senderTransaction.setStatus(TransactionStatus.COMPLETED);
         senderTransaction.setAmount(request.amount());
         senderTransaction.setCurrency(senderWallet.getCurrency());
@@ -265,6 +278,7 @@ public class WalletService {
         WalletTransaction recipientTransaction = new WalletTransaction();
         recipientTransaction.setWallet(recipientWallet);
         recipientTransaction.setType(TransactionType.TRANSFER);
+        recipientTransaction.setDirection(TransactionDirection.INCOMING);
         recipientTransaction.setStatus(TransactionStatus.COMPLETED);
         recipientTransaction.setAmount(request.amount());
         recipientTransaction.setCurrency(recipientWallet.getCurrency());

@@ -26,6 +26,10 @@ public class WalletTransaction {
     @Column(nullable = false, length = 20)
     private TransactionStatus status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "direction", length = 10)
+    private TransactionDirection direction;
+
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal amount;
 
@@ -71,6 +75,14 @@ public class WalletTransaction {
         this.status = status;
     }
 
+    public TransactionDirection getDirection() {
+        return direction;
+    }
+
+    public void setDirection(TransactionDirection direction) {
+        this.direction = direction;
+    }
+
     public BigDecimal getAmount() {
         return amount;
     }
@@ -91,5 +103,3 @@ public class WalletTransaction {
         return createdAt;
     }
 }
-
-

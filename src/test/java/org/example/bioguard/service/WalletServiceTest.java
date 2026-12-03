@@ -48,6 +48,8 @@ class WalletServiceTest {
 
     @Mock
     private TransactionLimitService transactionLimitService;
+    @Mock
+    private DailyTransactionLimitService dailyTransactionLimitService;
 
     @InjectMocks
     private WalletService walletService;
@@ -518,4 +520,118 @@ class WalletServiceTest {
                         TransactionType.DEPOSIT
                 );
     }
+
+    @Test
+    void withdrawSuccessfullyWithinDailyLimit() {
+
+        when(userRepository.findByEmail(senderEmail))
+                .thenReturn(Optional.of(sender));
+
+        when(walletRepository.findByUser(sender))
+                .thenReturn(Optional.of(senderWallet));
+
+        when(sender.getId()).thenReturn(UUID.randomUUID());
+
+        WithdrawalRequest request =
+                new WithdrawalRequest(new BigDecimal("150.00"));
+
+        walletService.withdraw(senderEmail, request);
+
+        verify(dailyTransactionLimitService)
+                .validateWithdrawal(senderWallet, new BigDecimal("150.00"));
+    }
+
+    @Test
+    void withdrawRejectsAmountExceedingDailyLimit() {
+
+        when(userRepository.findByEmail(senderEmail))
+                .thenReturn(Optional.of(sender));
+
+        when(walletRepository.findByUser(sender))
+                .thenReturn(Optional.of(senderWallet));
+
+        doThrow(new IllegalArgumentException(
+                "Withdrawal exceeds the daily limit."
+        )).when(dailyTransactionLimitService)
+                .validateWithdrawal(senderWallet, new BigDecimal("150.00"));
+
+        WithdrawalRequest request =
+                new WithdrawalRequest(new BigDecimal("150.00"));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> walletService.withdraw(senderEmail, request)
+        );
+
+        verify(walletRepository, never()).save(any());
+        verify(transactionRepository, never()).save(any());
+        verifyNoInteractions(biometricService);
+    }
+
+    @Test
+    void transferSuccessfullyWithinDailyLimit() {
+
+        when(sender.getId()).thenReturn(UUID.randomUUID());
+        when(recipient.getId()).thenReturn(UUID.randomUUID());
+
+        when(userRepository.findByEmail(senderEmail))
+                .thenReturn(Optional.of(sender));
+
+        when(userRepository.findByEmail(recipientEmail))
+                .thenReturn(Optional.of(recipient));
+
+        when(walletRepository.findByUser(sender))
+                .thenReturn(Optional.of(senderWallet));
+
+        when(walletRepository.findByUser(recipient))
+                .thenReturn(Optional.of(recipientWallet));
+
+        TransferRequest request =
+                new TransferRequest(
+                        recipientEmail,
+                        new BigDecimal("100.00")
+                );
+
+        walletService.transfer(senderEmail, request);
+
+        verify(dailyTransactionLimitService)
+                .validateTransfer(senderWallet, new BigDecimal("100.00"));
+    }
+
+    @Test
+    void transferRejectsAmountExceedingDailyLimit() {
+
+        when(sender.getId()).thenReturn(UUID.randomUUID());
+        when(recipient.getId()).thenReturn(UUID.randomUUID());
+
+        when(userRepository.findByEmail(senderEmail))
+                .thenReturn(Optional.of(sender));
+
+        when(userRepository.findByEmail(recipientEmail))
+                .thenReturn(Optional.of(recipient));
+
+        when(walletRepository.findByUser(sender))
+                .thenReturn(Optional.of(senderWallet));
+
+        doThrow(new IllegalArgumentException(
+                "Transfer exceeds the daily limit."
+        )).when(dailyTransactionLimitService)
+                .validateTransfer(senderWallet, new BigDecimal("100.00"));
+
+        TransferRequest request =
+                new TransferRequest(
+                        recipientEmail,
+                        new BigDecimal("100.00")
+                );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> walletService.transfer(senderEmail, request)
+        );
+
+        verify(walletRepository, never()).save(any());
+        verify(transactionRepository, never()).save(any());
+        verifyNoInteractions(biometricService);
+    }
+
 }
