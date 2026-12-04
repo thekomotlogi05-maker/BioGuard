@@ -218,3 +218,13 @@ BSc Computer Science and Mathematics
 North-West University
 
 GitHub: [thekomotlogi05-maker](https://github.com/thekomotlogi05-maker)
+
+## Application Screenshots
+
+### Security Dashboard
+
+![BioGuard Security Dashboard](docs/screenshots/security-dashboard.png)
+
+### Security Dashboard - Additional View
+
+![BioGuard Security Dashboard Additional View](docs/screenshots/security-dashboard2.png)
