@@ -79,24 +79,24 @@ The frontend is served from Spring Boot's static resources.
 
 ```text
 BioGuard/
-â”œâ”€â”€ src/
-â”‚   â””â”€â”€ main/
-â”‚       â”œâ”€â”€ java/org/example/bioguard/
-â”‚       â”‚   â”œâ”€â”€ controller/
-â”‚       â”‚   â”œâ”€â”€ dto/
-â”‚       â”‚   â”œâ”€â”€ entity/
-â”‚       â”‚   â”œâ”€â”€ exception/
-â”‚       â”‚   â”œâ”€â”€ repository/
-â”‚       â”‚   â”œâ”€â”€ security/
-â”‚       â”‚   â”œâ”€â”€ service/
-â”‚       â”‚   â””â”€â”€ BioGuardApplication.java
-â”‚       â””â”€â”€ resources/
-â”‚           â””â”€â”€ static/
-â”‚               â””â”€â”€ index.html
-â”œâ”€â”€ pom.xml
-â”œâ”€â”€ mvnw
-â”œâ”€â”€ mvnw.cmd
-â””â”€â”€ README.md
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ src/
+Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ main/
+Ã¢â€â€š       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ java/org/example/bioguard/
+Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ controller/
+Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ dto/
+Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ entity/
+Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ exception/
+Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ repository/
+Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ security/
+Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ service/
+Ã¢â€â€š       Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ BioGuardApplication.java
+Ã¢â€â€š       Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ resources/
+Ã¢â€â€š           Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ static/
+Ã¢â€â€š               Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ index.html
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ pom.xml
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ mvnw
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ mvnw.cmd
+Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ README.md
 ```
 
 ## Getting Started
@@ -221,10 +221,61 @@ GitHub: [thekomotlogi05-maker](https://github.com/thekomotlogi05-maker)
 
 ## Application Screenshots
 
-### Security Dashboard
+The following screenshots demonstrate the BioGuard application interface and its main security, wallet, biometric, transaction, and administrative features.
+
+### Security User Interface
+
+#### Security Dashboard
 
 ![BioGuard Security Dashboard](docs/screenshots/security-dashboard.png)
 
-### Security Dashboard - Additional View
+![BioGuard Security Dashboard - Additional View](docs/screenshots/security-dashboard2.png)
 
-![BioGuard Security Dashboard Additional View](docs/screenshots/security-dashboard2.png)
+#### Wallet Management
+
+![BioGuard Security Wallet](docs/screenshots/security-wallet.png)
+
+#### Biometric Assessment
+
+![BioGuard Biometric Assessment](docs/screenshots/security-biometric-assessment.png)
+
+![BioGuard Biometric Assessment - Additional View](docs/screenshots/security-biometric-assessment2.png)
+
+#### Transaction History
+
+![BioGuard Security Transactions](docs/screenshots/security-transactions.png)
+
+#### Duress Feature
+
+![BioGuard Security Duress](docs/screenshots/security-duress.png)
+
+### Administrative Interface
+
+#### Admin Dashboard
+
+![BioGuard Admin Dashboard](docs/screenshots/admin-dashboard.png)
+
+#### User and Account Management
+
+![BioGuard Admin User Accounts](docs/screenshots/admin-user-accounts.png)
+
+
+#### Wallet and Transaction Management
+
+![BioGuard Admin Wallet](docs/screenshots/admin-wallet.png)
+
+![BioGuard Admin Transaction](docs/screenshots/admin-transaction.png)
+
+#### Biometric Management
+
+![BioGuard Admin Biometrics](docs/screenshots/admin-biometrics.png)
+
+#### Duress Monitoring
+
+![BioGuard Admin Duress](docs/screenshots/admin-duress.png)
+
+![BioGuard Admin Duress Events](docs/screenshots/admin-duress-events.png)
+
+#### Audit Logs
+
+![BioGuard Admin Audit Logs](docs/screenshots/admin-audit-logs.png)
