@@ -13,6 +13,7 @@ The system combines a Spring Boot backend, a web-based interface and a PostgreSQ
 - BCrypt password hashing.
 - Login rate limiting.
 - Account locking and administrative unlocking.
+- Automatic digital wallet creation when a new user registers.
 
 ### Biometric Risk Assessment
 - Fingerprint verification status recorded as part of a biometric assessment.
@@ -22,6 +23,8 @@ The system combines a Spring Boot backend, a web-based interface and a PostgreSQ
 - Assessment expiry checks.
 
 ### Digital Wallet and Transactions
+- Automatic wallet creation during user registration.
+- New wallets are initialized with a zero ZAR balance.
 - ZAR wallet management.
 - Deposits, withdrawals and transfers.
 - Transaction history.
@@ -79,24 +82,27 @@ The frontend is served from Spring Boot's static resources.
 
 ```text
 BioGuard/
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ src/
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ main/
-Ã¢â€â€š       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ java/org/example/bioguard/
-Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ controller/
-Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ dto/
-Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ entity/
-Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ exception/
-Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ repository/
-Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ security/
-Ã¢â€â€š       Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ service/
-Ã¢â€â€š       Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ BioGuardApplication.java
-Ã¢â€â€š       Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ resources/
-Ã¢â€â€š           Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ static/
-Ã¢â€â€š               Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ index.html
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ pom.xml
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ mvnw
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ mvnw.cmd
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ README.md
+├── src/
+│   ├── main/
+│   │   ├── java/org/example/bioguard/
+│   │   │   ├── controller/
+│   │   │   ├── dto/
+│   │   │   ├── entity/
+│   │   │   ├── exception/
+│   │   │   ├── repository/
+│   │   │   ├── security/
+│   │   │   ├── service/
+│   │   │   └── BioGuardApplication.java
+│   │   └── resources/
+│   │       └── static/
+│   │           └── index.html
+│   └── test/
+├── docs/
+│   └── screenshots/
+├── pom.xml
+├── mvnw
+├── mvnw.cmd
+└── README.md
 ```
 
 ## Getting Started
@@ -160,7 +166,7 @@ The backend exposes REST endpoints under `/api/v1`.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/v1/users/register` | Register a user |
+| POST | `/api/v1/users/register` | Register a user and automatically create a wallet |
 | POST | `/api/v1/users/login` | Authenticate a user |
 | POST | `/api/v1/biometrics/record` | Record biometric assessment data |
 | GET | `/api/v1/wallets/me` | Retrieve the authenticated user's wallet |
@@ -180,7 +186,7 @@ Run the automated test suite using the Maven Wrapper:
 .\mvnw.cmd test
 ```
 
-The project has previously completed a test run with **68 tests passing and zero failures or errors**.
+The project has completed a test run with **68 tests passing and zero failures or errors**.
 
 ## Security Considerations
 
@@ -214,7 +220,7 @@ The project demonstrates practical software engineering concepts including REST 
 
 **Theko Motlogi**
 
-BSc Computer Science and Mathematics
+BSc Computer Science and Mathematics  
 North-West University
 
 GitHub: [thekomotlogi05-maker](https://github.com/thekomotlogi05-maker)
@@ -258,7 +264,6 @@ The following screenshots demonstrate the BioGuard application interface and its
 #### User and Account Management
 
 ![BioGuard Admin User Accounts](docs/screenshots/admin-user-accounts.png)
-
 
 #### Wallet and Transaction Management
 
