@@ -15,13 +15,16 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final WalletService walletService;
 
     public UserService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            WalletService walletService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.walletService = walletService;
     }
 
     @Transactional
@@ -44,7 +47,12 @@ public class UserService {
         user.setPasswordHash(passwordEncoder.encode(password));
         user.setRole(Role.USER);
 
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        // Automatically create a wallet for the new user.
+        walletService.createWallet(savedUser.getEmail());
+
+        return savedUser;
     }
 
     @Transactional(readOnly = true)

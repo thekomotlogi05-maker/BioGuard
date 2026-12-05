@@ -28,6 +28,9 @@ class UserServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private WalletService walletService;
+
     @InjectMocks
     private UserService userService;
 
@@ -59,6 +62,9 @@ class UserServiceTest {
 
         verify(userRepository).save(any(User.class));
         verify(passwordEncoder).encode("StrongPassword123");
+
+        // Verify that registration automatically creates a wallet.
+        verify(walletService).createWallet("test@example.com");
     }
 
     @Test
@@ -78,6 +84,7 @@ class UserServiceTest {
         );
 
         verify(userRepository, never()).save(any(User.class));
+        verify(walletService, never()).createWallet(anyString());
     }
 
     @Test
